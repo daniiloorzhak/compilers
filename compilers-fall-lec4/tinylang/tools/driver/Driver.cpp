@@ -81,7 +81,7 @@ createTargetMachine(const char *Argv0) {
   }
 
   llvm::TargetMachine *TM = Target->createTargetMachine(
-      Triple, CPUStr, FeatureStr, TargetOptions,
+      Triple.getTriple(), CPUStr, FeatureStr, TargetOptions,
       std::optional<llvm::Reloc::Model>(
           codegen::getRelocModel()));
   return TM;

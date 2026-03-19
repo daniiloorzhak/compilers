@@ -7,7 +7,7 @@ typedef unsigned long long Time;
 static FILE *FileFD = NULL;
 
 static void cleanup() {
-  if (FileFD == NULL) {
+  if (FileFD != NULL) {
     fclose(FileFD);
     FileFD = NULL;
   }
@@ -33,6 +33,7 @@ void __ppp_enter(const char *FnName) {
   fprintf(FileFD,
           // "enter|name|clock|frame"
           "enter|%s|%llu|%p\n", FnName, T, Frame);
+  fflush(FileFD);
 }
 
 void __ppp_exit(const char *FnName) {
@@ -42,4 +43,5 @@ void __ppp_exit(const char *FnName) {
   fprintf(FileFD,
           // "exit|name|clock|frame"
           "exit|%s|%llu|%p\n", FnName, T, Frame);
+  fflush(FileFD);
 }

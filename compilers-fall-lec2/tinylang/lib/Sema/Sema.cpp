@@ -65,6 +65,8 @@ void Sema::initialize() {
   CurrentDecl = nullptr;
   IntegerType =
       new TypeDeclaration(CurrentDecl, SMLoc(), "INTEGER");
+  StringType =
+      new TypeDeclaration(CurrentDecl, SMLoc(), "STRING");
   BooleanType =
       new TypeDeclaration(CurrentDecl, SMLoc(), "BOOLEAN");
   TrueLiteral = new BooleanLiteral(true, BooleanType);
@@ -377,6 +379,11 @@ Expr *Sema::actOnIntegerLiteral(SMLoc Loc,
   llvm::APInt Value(64, Literal, Radix);
   return new IntegerLiteral(Loc, llvm::APSInt(Value, false),
                             IntegerType);
+}
+
+Expr *Sema::actOnStringLiteral(SMLoc Loc,
+                               StringRef Literal) {
+  return new StringLiteral(Loc, Literal, StringType);
 }
 
 Expr *Sema::actOnVariable(Decl *D) {

@@ -2,6 +2,7 @@
 #include "llvm/IRReader/IRReader.h"
 #include "llvm/Support/CommandLine.h"
 #include "llvm/Support/InitLLVM.h"
+#include "llvm/Support/SourceMgr.h"
 #include "llvm/Support/TargetSelect.h"
 
 using namespace llvm;
@@ -9,6 +10,13 @@ using namespace llvm;
 static cl::opt<std::string>
     InputFile(cl::Positional, cl::Required,
               cl::desc("<input-file>"));
+
+llvm::Expected<std::unique_ptr<JIT>> JIT::create() {
+  auto Impl = llvm::orc::LLJITBuilder().create();
+  if (!Impl)
+    return Impl.takeError();
+  return std::make_unique<JIT>(std::move(*Impl));
+}
 
 std::unique_ptr<Module>
 loadModule(StringRef Filename, LLVMContext &Ctx,
@@ -39,8 +47,7 @@ Error jitmain(std::unique_ptr<Module> M,
   if (!MainSym)
     return MainSym.takeError();
 
-  llvm::orc::ExecutorAddr MainExecutorAddr = MainSym->getAddress();
-  auto *Main = MainExecutorAddr.toPtr<int(int, char**)>();
+  auto *Main = MainSym->toPtr<int(int, char**)>();
 
   (void)Main(argc, argv);
   return Error::success();

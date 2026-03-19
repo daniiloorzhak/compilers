@@ -16,4 +16,12 @@ add_definitions("${LLVM_DEFINITIONS}")
 
 link_directories("${LLVM_LIBRARY_DIR}")
 
+set(LLVM_OPTIONAL_SOURCES
+  PPProfiler.cpp
+  PPProfiler2Args.cpp
+  CallProfiler.cpp
+  )
+
 add_llvm_pass_plugin(PPProfiler MODULE PPProfiler.cpp)
+add_llvm_pass_plugin(PPProfiler2Args MODULE PPProfiler2Args.cpp)
+add_llvm_pass_plugin(CallProfiler MODULE CallProfiler.cpp)

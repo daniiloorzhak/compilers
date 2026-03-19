@@ -61,10 +61,11 @@ term : factor ( mulOperator factor )* ;
 
 mulOperator : "*" | "/" | "DIV" | "MOD" | "AND" ;
 
-factor : integer_literal | "(" expression ")" | "NOT" factor
+factor : integer_literal | string_literal | "(" expression ")" | "NOT" factor
   | qualident ( "(" ( expList )? ")" )? ;
 
 (*
   identifier -- name hat begins with a letter or an underscore, followed by letters, digits, and underscores
   integer_literal -- sequence of decimal digits or a sequence of hexadecimal digits, followed by the letter H
+  string_literal -- characters in single or double quotes
 *)

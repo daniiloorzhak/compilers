@@ -19,6 +19,8 @@ class CGModule {
   // Repository of global objects.
   llvm::DenseMap<Decl *, llvm::GlobalObject *> Globals;
 
+  uint64_t evaluateConstExpr(Expr *E);
+
 public:
   llvm::Type *VoidTy;
   llvm::Type *Int1Ty;

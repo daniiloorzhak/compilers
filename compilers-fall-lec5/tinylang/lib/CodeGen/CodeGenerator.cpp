@@ -28,8 +28,7 @@ CodeGenerator *CodeGenerator::create(llvm::LLVMContext &Ctx, ASTContext &ASTCtx,
 
 std::unique_ptr<llvm::Module> CodeGenerator::run(ModuleDeclaration *Mod, std::string FileName) {
   std::unique_ptr<llvm::Module> M = std::make_unique<llvm::Module>(FileName, Ctx);
-  //M->setTargetTriple(TM->getTargetTriple().getTriple());
-  M->setTargetTriple(TM->getTargetTriple());
+  M->setTargetTriple(TM->getTargetTriple().getTriple());
   M->setDataLayout(TM->createDataLayout());
   CGModule CGM(ASTCtx, M.get());
   CGM.run(Mod);

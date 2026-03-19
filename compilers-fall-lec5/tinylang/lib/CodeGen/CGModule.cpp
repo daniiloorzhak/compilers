@@ -23,6 +23,46 @@ void CGModule::initialize() {
       llvm::ConstantInt::get(Int32Ty, 0, /*isSigned*/ true);
 }
 
+uint64_t CGModule::evaluateConstExpr(Expr *E) {
+  if (auto *IntLit = llvm::dyn_cast<IntegerLiteral>(E))
+    return IntLit->getValue().getZExtValue();
+
+  if (auto *Prefix = llvm::dyn_cast<PrefixExpression>(E)) {
+    uint64_t Value = evaluateConstExpr(Prefix->getExpr());
+    switch (Prefix->getOperatorInfo().getKind()) {
+    case tok::plus:
+      return Value;
+    case tok::minus:
+      return static_cast<uint64_t>(
+          -static_cast<int64_t>(Value));
+    default:
+      break;
+    }
+  }
+
+  if (auto *Infix = llvm::dyn_cast<InfixExpression>(E)) {
+    uint64_t Left = evaluateConstExpr(Infix->getLeft());
+    uint64_t Right = evaluateConstExpr(Infix->getRight());
+    switch (Infix->getOperatorInfo().getKind()) {
+    case tok::plus:
+      return Left + Right;
+    case tok::minus:
+      return Left - Right;
+    case tok::star:
+      return Left * Right;
+    case tok::kw_DIV:
+      return Left / Right;
+    case tok::kw_MOD:
+      return Left % Right;
+    default:
+      break;
+    }
+  }
+
+  llvm::report_fatal_error(
+      "Unsupported constant expression for array size");
+}
+
 llvm::Type *CGModule::convertType(TypeDeclaration *Ty) {
   if (llvm::Type *T = TypeCache[Ty])
     return T;
@@ -40,18 +80,8 @@ llvm::Type *CGModule::convertType(TypeDeclaration *Ty) {
                  llvm::dyn_cast<ArrayTypeDeclaration>(Ty)) {
     llvm::Type *Component =
         convertType(ArrayTy->getType());
-    // The semantic analysis makes sure that the Nums
-    // expression is a constant expression of type
-    // INTEGER. To simplify the coding, we expect an
-    // IntegerLiteral here.
-    // TODO Evaluate the constant expression.
-    Expr *Nums = ArrayTy->getNums();
-    assert(llvm::cast<IntegerLiteral>(Nums) &&
-           "Expected an integer literal");
     uint64_t NumElements =
-        llvm::cast<IntegerLiteral>(Nums)
-            ->getValue()
-            .getZExtValue();
+        evaluateConstExpr(ArrayTy->getNums());
     llvm::Type *T =
         llvm::ArrayType::get(Component, NumElements);
     return TypeCache[Ty] = T;

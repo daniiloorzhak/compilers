@@ -25,6 +25,7 @@ class Sema {
   DiagnosticsEngine &Diags;
 
   TypeDeclaration *IntegerType;
+  TypeDeclaration *StringType;
   TypeDeclaration *BooleanType;
   BooleanLiteral *TrueLiteral;
   BooleanLiteral *FalseLiteral;
@@ -85,6 +86,7 @@ public:
   Expr *actOnPrefixExpression(Expr *E,
                               const OperatorInfo &Op);
   Expr *actOnIntegerLiteral(SMLoc Loc, StringRef Literal);
+  Expr *actOnStringLiteral(SMLoc Loc, StringRef Literal);
   Expr *actOnVariable(Decl *D);
   Expr *actOnFunctionCall(Decl *D, ExprList &Params);
   Decl *actOnQualIdentPart(Decl *Prev, SMLoc Loc,

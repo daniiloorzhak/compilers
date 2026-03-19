@@ -215,6 +215,7 @@ public:
     EK_Infix,
     EK_Prefix,
     EK_Int,
+    EK_String,
     EK_Bool,
     EK_Var,
     EK_Const,
@@ -286,6 +287,23 @@ public:
 
   static bool classof(const Expr *E) {
     return E->getKind() == EK_Int;
+  }
+};
+
+class StringLiteral : public Expr {
+  SMLoc Loc;
+  StringRef Value;
+
+public:
+  StringLiteral(SMLoc Loc, StringRef Value,
+                TypeDeclaration *Ty)
+      : Expr(EK_String, Ty, true), Loc(Loc), Value(Value) {}
+
+  SMLoc getLocation() { return Loc; }
+  StringRef getValue() { return Value; }
+
+  static bool classof(const Expr *E) {
+    return E->getKind() == EK_String;
   }
 };
 

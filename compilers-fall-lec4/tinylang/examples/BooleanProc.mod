@@ -1,0 +1,8 @@
+MODULE Bool;
+
+PROCEDURE Id(flag: BOOLEAN) : BOOLEAN;
+BEGIN
+  RETURN flag;
+END Id;
+
+END Bool.

@@ -302,7 +302,8 @@ bool Parser::parseStatement(StmtList &Stmts) {
         advance();
         if (Tok.isOneOf(tok::l_paren, tok::plus, tok::minus,
                         tok::kw_NOT, tok::identifier,
-                        tok::integer_literal)) {
+                        tok::integer_literal,
+                        tok::string_literal)) {
           if (parseExpList(Exprs))
             return _errorhandler();
         }
@@ -390,7 +391,8 @@ bool Parser::parseReturnStatement(StmtList &Stmts) {
     return _errorhandler();
   if (Tok.isOneOf(tok::l_paren, tok::plus, tok::minus,
                   tok::kw_NOT, tok::identifier,
-                  tok::integer_literal)) {
+                  tok::integer_literal,
+                  tok::string_literal)) {
     if (parseExpression(E))
       return _errorhandler();
   }
@@ -443,8 +445,9 @@ bool Parser::parseExpression(Expr *&E) {
 bool Parser::parseRelation(OperatorInfo &Op) {
   auto _errorhandler = [this] {
     return skipUntil(tok::l_paren, tok::plus, tok::minus,
-                      tok::kw_NOT, tok::identifier,
-                      tok::integer_literal);
+                     tok::kw_NOT, tok::identifier,
+                     tok::integer_literal,
+                     tok::string_literal);
   };
   if (Tok.is(tok::equal)) {
     Op = fromTok(Tok);
@@ -509,8 +512,9 @@ bool Parser::parseSimpleExpression(Expr *&E) {
 bool Parser::parseAddOperator(OperatorInfo &Op) {
   auto _errorhandler = [this] {
     return skipUntil(tok::l_paren, tok::kw_NOT,
-                      tok::identifier,
-                      tok::integer_literal);
+                     tok::identifier,
+                     tok::integer_literal,
+                     tok::string_literal);
   };
   if (Tok.is(tok::plus)) {
     Op = fromTok(Tok);
@@ -555,8 +559,9 @@ bool Parser::parseTerm(Expr *&E) {
 bool Parser::parseMulOperator(OperatorInfo &Op) {
   auto _errorhandler = [this] {
     return skipUntil(tok::l_paren, tok::kw_NOT,
-                      tok::identifier,
-                      tok::integer_literal);
+                     tok::identifier,
+                     tok::integer_literal,
+                     tok::string_literal);
   };
   if (Tok.is(tok::star)) {
     Op = fromTok(Tok);
@@ -595,6 +600,10 @@ bool Parser::parseFactor(Expr *&E) {
     E = Actions.actOnIntegerLiteral(Tok.getLocation(),
                                     Tok.getLiteralData());
     advance();
+  } else if (Tok.is(tok::string_literal)) {
+    E = Actions.actOnStringLiteral(Tok.getLocation(),
+                                   Tok.getLiteralData());
+    advance();
   } else if (Tok.is(tok::identifier)) {
     Decl *D;
     ExprList Exprs;
@@ -604,7 +613,8 @@ bool Parser::parseFactor(Expr *&E) {
       advance();
       if (Tok.isOneOf(tok::l_paren, tok::plus, tok::minus,
                       tok::kw_NOT, tok::identifier,
-                      tok::integer_literal)) {
+                      tok::integer_literal,
+                      tok::string_literal)) {
         if (parseExpList(Exprs))
           return _errorhandler();
       }

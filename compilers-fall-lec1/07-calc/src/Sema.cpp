@@ -1,6 +1,8 @@
 #include "Sema.h"
 #include "llvm/ADT/StringSet.h"
 #include "llvm/Support/raw_ostream.h"
+#include <cstdint>
+#include <optional>
 
 namespace {
 
@@ -15,6 +17,49 @@ class DeclCheck : public ASTVisitor {
                  << (ET == Twice ? "already" : "not")
                  << " declared\n";
     HasError = true;
+  }
+
+  void divisionByZero() {
+    llvm::errs() << "Division by zero in constant expression\n";
+    HasError = true;
+  }
+
+  std::optional<int64_t> evalConstExpr(Expr *Node) {
+    if (!Node)
+      return std::nullopt;
+
+    if (auto *FactorNode = dynamic_cast<Factor *>(Node)) {
+      if (FactorNode->getKind() != Factor::Number)
+        return std::nullopt;
+      int64_t Value = 0;
+      if (FactorNode->getVal().getAsInteger(10, Value))
+        return std::nullopt;
+      return Value;
+    }
+
+    auto *BinaryNode = dynamic_cast<BinaryOp *>(Node);
+    if (!BinaryNode)
+      return std::nullopt;
+
+    auto Left = evalConstExpr(BinaryNode->getLeft());
+    auto Right = evalConstExpr(BinaryNode->getRight());
+    if (!Left || !Right)
+      return std::nullopt;
+
+    switch (BinaryNode->getOperator()) {
+    case BinaryOp::Plus:
+      return *Left + *Right;
+    case BinaryOp::Minus:
+      return *Left - *Right;
+    case BinaryOp::Mul:
+      return *Left * *Right;
+    case BinaryOp::Div:
+      if (*Right == 0)
+        return std::nullopt;
+      return *Left / *Right;
+    }
+
+    return std::nullopt;
   }
 
 public:
@@ -38,6 +83,12 @@ public:
       Node.getRight()->accept(*this);
     else
       HasError = true;
+
+    if (Node.getOperator() == BinaryOp::Div) {
+      auto RightValue = evalConstExpr(Node.getRight());
+      if (RightValue && *RightValue == 0)
+        divisionByZero();
+    }
   };
 
   virtual void visit(WithDecl &Node) override {

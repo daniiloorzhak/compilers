@@ -17,6 +17,8 @@ void CGModule::initialize() {
 llvm::Type *CGModule::convertType(TypeDeclaration *Ty) {
   if (Ty->getName() == "INTEGER")
     return Int64Ty;
+  if (Ty->getName() == "BOOLEAN")
+    return Int1Ty;
   llvm::report_fatal_error("Unsupported type");
 }
 
